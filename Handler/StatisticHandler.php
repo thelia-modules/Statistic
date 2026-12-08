@@ -603,7 +603,8 @@ class StatisticHandler
                     ->filterByInvoiceDate(sprintf("%s 00:00:00", $startDate->format('Y-m-d')), Criteria::GREATER_EQUAL)
                     ->filterByInvoiceDate(sprintf("%s 23:59:59", $endDate->format('Y-m-d')), Criteria::LESS_EQUAL)
                     ->filterByStatusId(explode(',', Statistic::getConfigValue('order_types')), Criteria::IN)
-                    ->withColumn("SUM(`order`.postage)", 'POSTAGE')
+                    // `order`.postage is stored tax included: the turnover is untaxed, so is the postage added to it
+                    ->withColumn("SUM(`order`.postage - COALESCE(`order`.postage_tax, 0))", 'POSTAGE')
                     ->select('POSTAGE')->findOne();
 
                 if (null === $discount) {
